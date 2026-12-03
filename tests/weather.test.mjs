@@ -14,6 +14,9 @@ const hooks = registerHooks({
     if (specifier === "@/lib/weather") {
       return nextResolve(new URL("../lib/weather.ts", import.meta.url).href, context);
     }
+    if (specifier === "./weather-settings" && context.parentURL?.endsWith("/lib/weather.ts")) {
+      return nextResolve("./weather-settings.ts", context);
+    }
     return nextResolve(specifier === "next/server" ? "next/server.js" : specifier, context);
   },
 });

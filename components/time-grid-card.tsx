@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { TimeGridClock } from "@/components/time-grid-clock";
 
 export function TimeGridCard({
@@ -7,12 +8,12 @@ export function TimeGridCard({
   onSwapEnd?: () => void;
 }) {
   return (
-    // eslint-disable-next-line @next/next/no-html-link-for-pages -- Preserve document navigation for the offline service worker.
-    <a
+    <Link
       className="cell time-grid-card"
       data-time-card="time"
       data-time-grid-swap={incomingPhoto ? "" : undefined}
       href="/"
+      prefetch={false}
       aria-description="Return to the home page"
       onAnimationEnd={(event) => {
         if (event.animationName === "image-crossfade-out") onSwapEnd?.();
@@ -25,7 +26,7 @@ export function TimeGridCard({
         </span>
       )}
       <TimeGridCardFace />
-    </a>
+    </Link>
   );
 }
 

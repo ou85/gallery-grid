@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ServiceWorker } from "@/components/service-worker";
 import { ImageLightbox } from "@/components/image-lightbox";
+import { GalleryLayout } from "@/components/gallery-layout";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -46,7 +47,7 @@ export default function RootLayout({
         />
       </head>
       <body>
-        {children}
+        <GalleryLayout>{children}</GalleryLayout>
         <ImageLightbox />
         <ServiceWorker />
       </body>

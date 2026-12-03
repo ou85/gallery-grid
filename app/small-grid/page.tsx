@@ -1,22 +1,19 @@
+import Link from "next/link";
 import { Clock, DayOfWeek } from "@/components/clock";
 import { SmallGridGallery } from "@/components/small-grid-gallery";
-import { WeatherWidget } from "@/components/weather";
 
 export default function SmallGridPage() {
   return (
-    <main className="container" data-layout="small-grid">
-      <div>
-        <div className="clockpage">
-          <a id="clock" href="/cloud-grid">
-            <Clock />
-          </a>
-          <span id="dayOfWeek">
-            <DayOfWeek />
-          </span>
-        </div>
-        <SmallGridGallery />
-        <WeatherWidget />
+    <>
+      <div className="clockpage">
+        <Link id="clock" href="/cloud-grid" prefetch={false}>
+          <Clock />
+        </Link>
+        <span id="dayOfWeek">
+          <DayOfWeek />
+        </span>
       </div>
-    </main>
+      <SmallGridGallery />
+    </>
   );
 }

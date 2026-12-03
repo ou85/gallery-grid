@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import type { Weather } from "@/lib/weather";
+import { weatherRefreshSeconds } from "@/lib/weather-settings";
 
 const savedCity = () => {
   const value = document.cookie.match(/(?:^|; )city=([^;]*)/)?.[1];
@@ -14,83 +15,113 @@ const savedCity = () => {
   }
 };
 
-const weatherStorageKey = "gallery-last-weather";
+const refreshMs = weatherRefreshSeconds * 1_000;
+const storageKey = (city: string) => `gallery-weather:${city}`;
 
-function restoreWeather(city: string): Weather | null {
+type WeatherReading = { weather: Weather | null; message: string; refreshAt: number };
+
+function restoreWeather(city: string): WeatherReading | null {
   try {
-    const saved = JSON.parse(sessionStorage.getItem(weatherStorageKey) ?? "null") as
+    const reading = JSON.parse(localStorage.getItem(storageKey(city)) ?? "null") as WeatherReading | null;
+    if (reading && Number.isFinite(reading.refreshAt) && typeof reading.message === "string") return reading;
+  } catch {
+    // Weather still works if browser storage is unavailable.
+  }
+  try {
+    const saved = JSON.parse(sessionStorage.getItem("gallery-last-weather") ?? "null") as
       { city: string; weather: Weather } | null;
-    return saved?.city === city ? saved.weather : null;
+    return saved?.city === city && saved.weather
+      ? { weather: saved.weather, message: "Showing last available weather", refreshAt: 0 }
+      : null;
   } catch {
     return null;
   }
 }
 
-function rememberWeather(city: string, weather: Weather) {
+function rememberWeather(city: string, reading: WeatherReading) {
   try {
-    sessionStorage.setItem(weatherStorageKey, JSON.stringify({ city, weather }));
+    localStorage.setItem(storageKey(city), JSON.stringify(reading));
   } catch {
     // The current page can still show the weather when storage is unavailable.
   }
 }
 
-export function WeatherWidget() {
+export function WeatherWidget({ active }: { active: boolean }) {
   const [query, setQuery] = useState("");
   const [selection, setSelection] = useState<{ city: string } | null>(null);
   const [weather, setWeather] = useState<Weather | null>(null);
   const [message, setMessage] = useState("Loading weather…");
 
   useEffect(() => {
+    if (!active) return;
     const city = (selection?.city ?? savedCity()).replace(/\s+/g, " ").toLowerCase();
     const controller = new AbortController();
-    let lastWeather = restoreWeather(city);
+    let reading = restoreWeather(city);
     let pending = false;
+    let timer: number;
 
-    const showUnavailable = () => {
-      if (controller.signal.aborted) return;
-      setWeather(lastWeather);
-      setMessage(lastWeather ? "Showing last available weather" : "Weather is temporarily unavailable");
+    const show = (result: WeatherReading) => {
+      setWeather(result.weather);
+      setMessage(result.message);
+    };
+
+    const schedule = (delay: number) => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(load, delay);
     };
 
     const load = async () => {
       if (pending || controller.signal.aborted) return;
+      const saved = restoreWeather(city);
+      if (saved && (!reading || saved.refreshAt > reading.refreshAt)) reading = saved;
+      if (reading) {
+        show(reading);
+        const remaining = reading.refreshAt - Date.now();
+        if (remaining > 0) {
+          schedule(remaining);
+          return;
+        }
+      }
+      if (document.hidden) return;
+
+      const unavailable = reading?.weather
+        ? { weather: reading.weather, message: "Showing last available weather" }
+        : { weather: null, message: "Weather is temporarily unavailable" };
+      let result: Omit<WeatherReading, "refreshAt"> = unavailable;
       pending = true;
       try {
         const response = await fetch(
           `/api/weather?city=${encodeURIComponent(city)}`,
-          { signal: controller.signal, cache: "no-store" },
+          { signal: controller.signal },
         );
-        if (controller.signal.aborted) return;
         if (response.status === 404) {
-          setWeather(null);
-          setMessage("City not found");
-          return;
-        }
-        if (!response.ok) {
-          showUnavailable();
-          return;
-        }
-        const result: Weather = await response.json();
-        if (!controller.signal.aborted) {
-          lastWeather = result;
-          rememberWeather(city, result);
-          setWeather(result);
-          setMessage("");
+          result = { weather: null, message: "City not found" };
+        } else if (response.ok) {
+          result = { weather: await response.json() as Weather, message: "" };
         }
       } catch {
-        showUnavailable();
+        // Show the last reading if the request fails.
       } finally {
         pending = false;
       }
+      if (controller.signal.aborted) return;
+      reading = { ...result, refreshAt: Date.now() + refreshMs };
+      rememberWeather(city, reading);
+      show(reading);
+      schedule(refreshMs);
     };
 
-    void load();
-    const timer = window.setInterval(load, 900_000);
+    const onVisibilityChange = () => {
+      if (!document.hidden) void load();
+    };
+    schedule(0);
+    document.addEventListener("visibilitychange", onVisibilityChange);
     return () => {
       controller.abort();
-      window.clearInterval(timer);
+      window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
     };
-  }, [selection]);
+  }, [active, selection]);
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -108,7 +139,7 @@ export function WeatherWidget() {
   const condition = weather?.weather[0];
 
   return (
-    <div className="wcontainer">
+    <div className="wcontainer" hidden={!active}>
       <div className="bottom-banner">
         <section className="ajax-section">
           <div className="cities">

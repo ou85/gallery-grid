@@ -172,6 +172,7 @@ ul, li { list-style-type:none; }
 [data-layout="list"]::-webkit-scrollbar { display:block; width:12px; }
 [data-layout="list"]::-webkit-scrollbar-track { background:var(--bg_main); }
 [data-layout="list"]::-webkit-scrollbar-thumb { background:var(--text_med); border:3px solid var(--bg_main); border-radius:6px; }
+.archive-content { display:contents; }
 [data-layout="list"] .list-shell { min-height:100%; }
 [data-layout="list"] .list-content { width:var(--list-grid-width); margin:0 auto; }
 [data-layout="list"] .list-header {

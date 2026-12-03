@@ -1,6 +1,6 @@
+import Link from "next/link";
 import { Clock, DayOfWeek } from "@/components/clock";
 import { GalleryGrid } from "@/components/gallery-grid";
-import { WeatherWidget } from "@/components/weather";
 import { getGalleryImages } from "@/lib/gallery-assets";
 
 export const dynamic = "force-dynamic";
@@ -9,20 +9,17 @@ export default async function CloudGridPage() {
   const images = await getGalleryImages();
 
   return (
-    <main className="container" data-layout="cloud">
-      <div className="cloud-content">
-        <div className="clockpage">
-          <a id="clock" className="cloud-grid-clock" href="/time-grid">
-            <Clock layout="groups" />
-          </a>
-          <a id="dayOfWeek" href="/list">
-            <DayOfWeek />
-          </a>
-        </div>
-        <GalleryGrid images={images} size={12} refreshMs={15_000} thumbnail />
-        <div id="error-message" />
-        <WeatherWidget />
+    <>
+      <div className="clockpage">
+        <Link id="clock" className="cloud-grid-clock" href="/time-grid" prefetch={false}>
+          <Clock layout="groups" />
+        </Link>
+        <Link id="dayOfWeek" href="/list" prefetch={false}>
+          <DayOfWeek />
+        </Link>
       </div>
-    </main>
+      <GalleryGrid images={images} size={12} refreshMs={15_000} thumbnail />
+      <div id="error-message" />
+    </>
   );
 }

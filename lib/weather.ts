@@ -1,4 +1,5 @@
 import { unstable_cache } from "next/cache";
+import { weatherRefreshSeconds } from "./weather-settings";
 
 export type Weather = {
   name: string;
@@ -74,7 +75,7 @@ const getCachedWeather = unstable_cache(async (city: string): Promise<Weather> =
     fallback.searchParams.set("city", city);
     return fetchWeather(fallback, 5_000);
   }
-}, ["weather-v1"], { revalidate: 900 });
+}, ["weather-v1"], { revalidate: weatherRefreshSeconds });
 
 export async function getWeather(city: string): Promise<Weather> {
   getApiKey();

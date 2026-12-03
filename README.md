@@ -38,7 +38,9 @@ Open [localhost:3000](http://localhost:3000). Configure integrations in `.env.lo
 | `OPENWEATHER_API_KEY` | Server-side key for current weather and city search. |
 | `DEV_ALLOWED_ORIGINS` | Optional comma-separated hostnames or IP addresses for opening the dev server from another device. Use the host portion only and restart the dev server after changing it. |
 
-Production requests weather directly from OpenWeather. In development, when the direct request times out or the provider fails, the dev server can query the live gallery's weather API using only the city name. After a successful reading, the widget can show the last available weather for that city in the same browser tab if an update fails.
+The weather widget stays mounted during gallery navigation. The browser reuses each city's result for 30 minutes, including across reloads and tabs with the same browser storage. Once an update is due, the widget waits until a weather view is visible. It displays the last available reading if the update fails and waits another 30 minutes before retrying.
+
+Production requests weather directly from OpenWeather and caches successful responses on the server for 30 minutes. In development, when the direct request times out or the provider fails, the dev server can query the live gallery's weather API using only the city name.
 
 ## Deploy to Vercel
 

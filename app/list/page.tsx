@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getGalleryCatalogue } from "@/lib/gallery-assets";
 import { paginateGallery } from "@/lib/gallery-pagination";
 import { RotationCount } from "@/components/rotation-count";
@@ -15,18 +16,18 @@ export default async function ListPage({
   const { page, totalPages, items } = paginateGallery(images, params.page);
 
   return (
-    <main className="container" data-layout="list">
+    <>
       <RotationCount count={images.length} />
       <div className="list-shell">
         <header className="list-header">
           <div className="list-header-content">
-            <a className="home-link" href="/cloud-grid">
+            <Link className="home-link" href="/cloud-grid" prefetch={false}>
               <i className="fas fa-arrow-left" aria-hidden="true" />{" "}
               Back
-            </a>
+            </Link>
             <p>
               {images.length} photos total (including {cloudCount} in{" "}
-              <a href="/gallery">Gallery</a>)
+              <Link href="/gallery" prefetch={false}>Gallery</Link>)
             </p>
           </div>
         </header>
@@ -56,6 +57,6 @@ export default async function ListPage({
           </div>
         </div>
       </div>
-    </main>
+    </>
   );
 }
