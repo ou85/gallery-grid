@@ -1,4 +1,11 @@
 @font-face { font-family: "Titillium Web"; font-style: normal; font-weight: 400; src: url("../styles/TitilliumWeb.woff2") format("woff2"); }
+@font-face {
+  font-family: "Share Tech Mono";
+  src: url("../styles/ShareTechMono-Regular.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
 :root { --bg_main:#091921; --text_light:#fff; --text_med:#53627c; --orange:#ff8c00; --clock:#55c49f; }
 * { box-sizing:border-box; }
 html, body { margin:0; padding:0; height:100%; overflow:hidden; }
@@ -129,7 +136,11 @@ ul, li { list-style-type:none; }
   text-align:center;
 }
 .time-grid-card-surface { position:relative; z-index:1; display:grid; place-items:center; width:100%; height:100%; text-align:center; }
-.time-grid-card-surface[data-card-face="time"] { background:linear-gradient(135deg,#1c1035,#390f1d); }
+.time-grid-card-surface[data-card-face="time"] {
+  background-color:#0f3854;
+  background-image:radial-gradient(ellipse at center, #0a2e38 0%, #000 70%);
+  background-size:100%;
+}
 .time-grid-card-surface[data-card-face="date"] { background:linear-gradient(135deg,#111631,#252052); }
 .time-grid-swap-card, .time-grid-swap-photo { position:absolute; inset:0; pointer-events:none; }
 .time-grid-swap-card { z-index:2; container-type:inline-size; }
@@ -140,7 +151,17 @@ ul, li { list-style-type:none; }
   .image-crossfade[data-time-grid-swap] > .image-transition-current { animation:none; }
   .time-grid-swap-card, .time-grid-swap-photo { display:none; }
 }
-.time-grid-time { font-size:clamp(1.5rem, 22cqi, 3.5rem); font-weight:700; line-height:1; }
+.time-grid-clock {
+  display:grid;
+  justify-items:center;
+  color:#daf6ff;
+  font-family:"Share Tech Mono", monospace;
+  font-weight:400;
+  text-shadow:0 0 20px rgba(10, 175, 230, 1), 0 0 20px rgba(10, 175, 230, 0);
+  white-space:nowrap;
+}
+.time-grid-clock-date { font-size:min(8cqi, 24px); letter-spacing:.1em; }
+.time-grid-clock-time { font-size:min(26.67cqi, 80px); padding:5px 0; line-height:1; letter-spacing:.05em; }
 .time-grid-date {
   display:grid;
   place-content:center;

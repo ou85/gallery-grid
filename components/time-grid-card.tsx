@@ -1,4 +1,5 @@
-import { Clock, CalendarDate } from "@/components/clock";
+import { CalendarDate } from "@/components/clock";
+import { TimeGridClock } from "@/components/time-grid-clock";
 import type { TimeCard } from "@/components/time-grid-layout";
 
 export function TimeGridCard({
@@ -34,7 +35,7 @@ export function TimeGridCard({
 export function TimeGridCardFace({ card }: { card: TimeCard }) {
   return (
     <span className="time-grid-card-surface" data-card-face={card}>
-      {card === "time" ? <Clock layout="digits" className="time-grid-time" /> : <CalendarDate />}
+      {card === "time" ? <TimeGridClock /> : <CalendarDate />}
     </span>
   );
 }
