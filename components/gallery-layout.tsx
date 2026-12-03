@@ -18,7 +18,7 @@ export function GalleryLayout({ children }: { children: ReactNode }) {
     <main className={timeGrid ? "container time-grid-page" : layout ? "container" : undefined} data-layout={layout}>
       <div className={layout === "cloud" ? "cloud-content" : layout === "list" ? "archive-content" : undefined}>
         {children}
-        <WeatherWidget active={showsWeather} />
+        <WeatherWidget active={showsWeather} pathname={pathname} />
       </div>
     </main>
   );

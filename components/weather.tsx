@@ -46,7 +46,7 @@ function rememberWeather(city: string, reading: WeatherReading) {
   }
 }
 
-export function WeatherWidget({ active }: { active: boolean }) {
+export function WeatherWidget({ active, pathname }: { active: boolean; pathname: string | null }) {
   const [query, setQuery] = useState("");
   const [selection, setSelection] = useState<{ city: string } | null>(null);
   const [weather, setWeather] = useState<Weather | null>(null);
@@ -140,7 +140,8 @@ export function WeatherWidget({ active }: { active: boolean }) {
 
   return (
     <div className="wcontainer" hidden={!active}>
-      <div className="bottom-banner">
+      {/* Restart the CSS animations without resetting the weather state or refresh timer. */}
+      <div className="bottom-banner" key={pathname ?? undefined}>
         <section className="ajax-section">
           <div className="cities">
             {weather && (
