@@ -5,7 +5,7 @@ import { GalleryRotation } from "@/components/image-deck";
 import { ImageCrossfade } from "@/components/image-crossfade";
 import { TimeGridCard, TimeGridCardFace } from "@/components/time-grid-card";
 import { createTimeGridCells, moveTimeCard } from "@/components/time-grid-layout";
-import type { TimeCard, TimeGridCell } from "@/components/time-grid-layout";
+import type { TimeGridCell } from "@/components/time-grid-layout";
 import type { GalleryImage } from "@/lib/gallery-assets";
 
 type Props = {
@@ -14,12 +14,12 @@ type Props = {
   twoColumnSize?: number;
   refreshMs: number;
   thumbnail?: boolean;
-  timeCards?: boolean;
+  timeCard?: boolean;
 };
 
-type CardSwap = { card: TimeCard; photoSlot: number; nextCells: TimeGridCell[] };
+type CardSwap = { photoSlot: number; nextCells: TimeGridCell[] };
 
-export function GalleryGrid({ images, size, twoColumnSize, refreshMs, thumbnail = false, timeCards = false }: Props) {
+export function GalleryGrid({ images, size, twoColumnSize, refreshMs, thumbnail = false, timeCard = false }: Props) {
   const rotation = useRef<GalleryRotation | null>(null);
   const [{ frames, pending }, setSnapshot] = useState<ReturnType<GalleryRotation["snapshot"]>>({
     frames: [],
@@ -29,7 +29,7 @@ export function GalleryGrid({ images, size, twoColumnSize, refreshMs, thumbnail 
     cells: TimeGridCell[];
     swap?: CardSwap;
   }>({
-    cells: ["time", "date"],
+    cells: ["time"],
   });
 
   const onSettled = useMemo(() => {
@@ -55,7 +55,7 @@ export function GalleryGrid({ images, size, twoColumnSize, refreshMs, thumbnail 
       current.resize(Math.min(count, images.length), performance.now());
       const snapshot = current.snapshot();
       setSnapshot(snapshot);
-      if (timeCards) setTimeGrid({ cells: createTimeGridCells(snapshot.frames.length) });
+      if (timeCard) setTimeGrid({ cells: createTimeGridCells(snapshot.frames.length) });
     };
 
     console.log(`Images in rotation: ${images.length}`);
@@ -65,7 +65,7 @@ export function GalleryGrid({ images, size, twoColumnSize, refreshMs, thumbnail 
       twoColumns?.removeEventListener("change", updateGrid);
       rotation.current = null;
     };
-  }, [images, size, twoColumnSize, timeCards]);
+  }, [images, size, twoColumnSize, timeCard]);
 
   const finishCardSwap = useCallback((swap: CardSwap) => {
     setTimeGrid((grid) => grid.swap === swap ? { cells: swap.nextCells } : grid);
@@ -83,21 +83,19 @@ export function GalleryGrid({ images, size, twoColumnSize, refreshMs, thumbnail 
     if (document.hidden || document.querySelector("dialog.image-lightbox[open]")) return;
     const current = rotation.current;
     if (!current || swap) return;
-    if (timeCards) {
+    if (timeCard) {
       const { frames, pending } = current.snapshot();
       if (pending) return;
-      const event = Math.random();
-      if (frames.length && event < 0.4) {
-        const card = event < 0.2 ? "time" : "date";
+      if (frames.length && Math.random() < 0.2) {
         const destination = Math.random();
         const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         setTimeGrid((grid) => {
           if (grid.swap) return grid;
-          const nextCells = moveTimeCard(grid.cells, card, destination);
-          const photoSlot = grid.cells[nextCells.indexOf(card)];
+          const nextCells = moveTimeCard(grid.cells, destination);
+          const photoSlot = grid.cells[nextCells.indexOf("time")];
           if (typeof photoSlot !== "number") return grid;
           if (reducedMotion) return { cells: nextCells };
-          return { cells: grid.cells, swap: { card, photoSlot, nextCells } };
+          return { cells: grid.cells, swap: { photoSlot, nextCells } };
         });
         return;
       }
@@ -124,7 +122,7 @@ export function GalleryGrid({ images, size, twoColumnSize, refreshMs, thumbnail 
         onSettled={pending?.index === index ? onSettled : undefined}
         swapOverlay={swap?.photoSlot === index ? (
           <span className="time-grid-swap-card" aria-hidden="true">
-            <TimeGridCardFace card={swap.card} />
+            <TimeGridCardFace />
           </span>
         ) : undefined}
       />
@@ -133,13 +131,12 @@ export function GalleryGrid({ images, size, twoColumnSize, refreshMs, thumbnail 
 
   return (
     <div id="photo-grid" className={thumbnail ? "cloud-grid" : ""}>
-      {timeCards
+      {timeCard
         ? timeGrid.cells.map((cell) => typeof cell === "number" ? renderPhoto(cell) : (
           <TimeGridCard
             key={cell}
-            card={cell}
-            incomingPhoto={swap?.card === cell ? frames[swap.photoSlot]?.thumbnailUrl : undefined}
-            onSwapEnd={swap?.card === cell ? () => finishCardSwap(swap) : undefined}
+            incomingPhoto={swap ? frames[swap.photoSlot]?.thumbnailUrl : undefined}
+            onSwapEnd={swap ? () => finishCardSwap(swap) : undefined}
           />
         ))
         : frames.map((_, index) => renderPhoto(index))}

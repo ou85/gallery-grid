@@ -95,5 +95,29 @@ test("weather reports an aborted upstream timeout as 504", async (t) => {
   mockProvider(t, (_url, { signal }) => signal.throwIfAborted());
   const response = await request("Stockholm");
   assert.equal(response.status, 504);
-  assert.deepEqual(timeout.mock.calls[0].arguments, [5_000]);
+  assert.deepEqual(timeout.mock.calls[0].arguments, [10_000]);
+});
+
+test("local weather falls back to the deployed API after an OpenWeather timeout", async (t) => {
+  const previous = process.env.NODE_ENV;
+  process.env.NODE_ENV = "development";
+  t.after(() => {
+    if (previous === undefined) delete process.env.NODE_ENV;
+    else process.env.NODE_ENV = previous;
+  });
+
+  const timeout = t.mock.method(AbortSignal, "timeout");
+  timeout.mock.mockImplementationOnce(() => AbortSignal.abort());
+  const upstream = mockProvider(t, (url, { signal }) => {
+    if (url.hostname === "api.openweathermap.org") {
+      assert.equal(url.searchParams.get("appid"), "test-only-key");
+      signal.throwIfAborted();
+    }
+    assert.equal(url.href, "https://gallery-grid-theta.vercel.app/api/weather?city=yonago");
+    return Response.json({ ...weather, name: "Yonago", sys: { country: "JP" } });
+  });
+  const response = await request("Yonago");
+  assert.equal(response.status, 200);
+  assert.equal((await response.json()).name, "Yonago");
+  assert.equal(upstream.mock.callCount(), 2);
 });

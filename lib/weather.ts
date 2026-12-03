@@ -44,11 +44,8 @@ function getApiKey() {
   return key;
 }
 
-const getCachedWeather = unstable_cache(async (city: string): Promise<Weather> => {
-  const url = new URL("https://api.openweathermap.org/data/2.5/weather");
-  url.search = new URLSearchParams({ q: city, appid: getApiKey(), units: "metric" }).toString();
-  const signal = AbortSignal.timeout(5_000);
-
+async function fetchWeather(url: URL, timeoutMs: number): Promise<Weather> {
+  const signal = AbortSignal.timeout(timeoutMs);
   try {
     const response = await fetch(url, { cache: "no-store", signal });
     if (response.status === 404) throw new WeatherError(404, "City not found");
@@ -58,6 +55,24 @@ const getCachedWeather = unstable_cache(async (city: string): Promise<Weather> =
     if (error instanceof WeatherError) throw error;
     if (signal.aborted) throw new WeatherError(504, "Weather service timed out");
     throw new WeatherError(502, "Weather service is unavailable");
+  }
+}
+
+const getCachedWeather = unstable_cache(async (city: string): Promise<Weather> => {
+  const url = new URL("https://api.openweathermap.org/data/2.5/weather");
+  url.search = new URLSearchParams({ q: city, appid: getApiKey(), units: "metric" }).toString();
+  const development = process.env.NODE_ENV === "development";
+
+  try {
+    return await fetchWeather(url, development ? 5_000 : 10_000);
+  } catch (error) {
+    if (!development || !(error instanceof WeatherError) || (error.status !== 502 && error.status !== 504)) {
+      throw error;
+    }
+    // The deployed API can reach OpenWeather when the local connection times out.
+    const fallback = new URL("https://gallery-grid-theta.vercel.app/api/weather");
+    fallback.searchParams.set("city", city);
+    return fetchWeather(fallback, 5_000);
   }
 }, ["weather-v1"], { revalidate: 900 });
 

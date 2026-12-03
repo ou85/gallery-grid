@@ -1,11 +1,8 @@
-import { CalendarDate } from "@/components/clock";
 import { TimeGridClock } from "@/components/time-grid-clock";
-import type { TimeCard } from "@/components/time-grid-layout";
 
 export function TimeGridCard({
-  card, incomingPhoto, onSwapEnd,
+  incomingPhoto, onSwapEnd,
 }: {
-  card: TimeCard;
   incomingPhoto?: string;
   onSwapEnd?: () => void;
 }) {
@@ -13,7 +10,7 @@ export function TimeGridCard({
     // eslint-disable-next-line @next/next/no-html-link-for-pages -- Preserve document navigation for the offline service worker.
     <a
       className="cell time-grid-card"
-      data-time-card={card}
+      data-time-card="time"
       data-time-grid-swap={incomingPhoto ? "" : undefined}
       href="/"
       aria-description="Return to the home page"
@@ -27,15 +24,15 @@ export function TimeGridCard({
           <img src={incomingPhoto} alt="" />
         </span>
       )}
-      <TimeGridCardFace card={card} />
+      <TimeGridCardFace />
     </a>
   );
 }
 
-export function TimeGridCardFace({ card }: { card: TimeCard }) {
+export function TimeGridCardFace() {
   return (
-    <span className="time-grid-card-surface" data-card-face={card}>
-      {card === "time" ? <TimeGridClock /> : <CalendarDate />}
+    <span className="time-grid-card-surface" data-card-face="time">
+      <TimeGridClock />
     </span>
   );
 }

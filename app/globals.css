@@ -141,7 +141,6 @@ ul, li { list-style-type:none; }
   background-image:radial-gradient(ellipse at center, #0a2e38 0%, #000 70%);
   background-size:100%;
 }
-.time-grid-card-surface[data-card-face="date"] { background:linear-gradient(135deg,#111631,#252052); }
 .time-grid-swap-card, .time-grid-swap-photo { position:absolute; inset:0; pointer-events:none; }
 .time-grid-swap-card { z-index:2; container-type:inline-size; }
 .time-grid-swap-photo img { display:block; }
@@ -161,21 +160,11 @@ ul, li { list-style-type:none; }
 }
 .time-grid-clock-time {
   font-family:"Share Tech Mono", monospace;
-  font-size:min(26.67cqi, 80px);
+  font-size:min(24cqi, 72px);
   font-weight:400;
   padding:5px 0;
   line-height:1;
   letter-spacing:.05em;
-}
-.time-grid-date {
-  display:grid;
-  place-content:center;
-  justify-items:center;
-  width:66.667%;
-  height:66.667%;
-  gap:.25rem;
-  line-height:1.1;
-  white-space:nowrap;
 }
 .time-grid-weekday { font-size:clamp(.75rem, 8cqi, 1.5rem); font-weight:700; text-transform:uppercase; }
 .time-grid-date-label { font-size:clamp(.75rem, 7cqi, 1.25rem); }

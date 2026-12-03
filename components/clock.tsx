@@ -52,19 +52,3 @@ export function CalendarWeekday({ date }: { date: Date | null }) {
 export function CalendarDateLabel({ date }: { date: Date | null }) {
   return <span className="time-grid-date-label">{date ? dateFormat.format(date) : "—"}</span>;
 }
-
-export function CalendarDate() {
-  const dayStart = useSyncExternalStore(
-    subscribeToClock,
-    () => new Date().setHours(0, 0, 0, 0),
-    () => null,
-  );
-  const date = dayStart === null ? null : new Date(dayStart);
-
-  return (
-    <span className="time-grid-date">
-      <CalendarWeekday date={date} />
-      <CalendarDateLabel date={date} />
-    </span>
-  );
-}

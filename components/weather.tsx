@@ -14,6 +14,26 @@ const savedCity = () => {
   }
 };
 
+const weatherStorageKey = "gallery-last-weather";
+
+function restoreWeather(city: string): Weather | null {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(weatherStorageKey) ?? "null") as
+      { city: string; weather: Weather } | null;
+    return saved?.city === city ? saved.weather : null;
+  } catch {
+    return null;
+  }
+}
+
+function rememberWeather(city: string, weather: Weather) {
+  try {
+    sessionStorage.setItem(weatherStorageKey, JSON.stringify({ city, weather }));
+  } catch {
+    // The current page can still show the weather when storage is unavailable.
+  }
+}
+
 export function WeatherWidget() {
   const [query, setQuery] = useState("");
   const [selection, setSelection] = useState<{ city: string } | null>(null);
@@ -21,9 +41,16 @@ export function WeatherWidget() {
   const [message, setMessage] = useState("Loading weather…");
 
   useEffect(() => {
-    const city = selection?.city ?? savedCity();
+    const city = (selection?.city ?? savedCity()).replace(/\s+/g, " ").toLowerCase();
     const controller = new AbortController();
+    let lastWeather = restoreWeather(city);
     let pending = false;
+
+    const showUnavailable = () => {
+      if (controller.signal.aborted) return;
+      setWeather(lastWeather);
+      setMessage(lastWeather ? "Showing last available weather" : "Weather is temporarily unavailable");
+    };
 
     const load = async () => {
       if (pending || controller.signal.aborted) return;
@@ -33,18 +60,25 @@ export function WeatherWidget() {
           `/api/weather?city=${encodeURIComponent(city)}`,
           { signal: controller.signal, cache: "no-store" },
         );
+        if (controller.signal.aborted) return;
+        if (response.status === 404) {
+          setWeather(null);
+          setMessage("City not found");
+          return;
+        }
         if (!response.ok) {
-          const message = response.status === 404 ? "City not found" : "Weather is temporarily unavailable";
-          if (!controller.signal.aborted) setMessage(message);
+          showUnavailable();
           return;
         }
         const result: Weather = await response.json();
         if (!controller.signal.aborted) {
+          lastWeather = result;
+          rememberWeather(city, result);
           setWeather(result);
           setMessage("");
         }
       } catch {
-        if (!controller.signal.aborted) setMessage("Weather is temporarily unavailable");
+        showUnavailable();
       } finally {
         pending = false;
       }
@@ -65,6 +99,7 @@ export function WeatherWidget() {
     if (!city || city.length > 100) return;
 
     document.cookie = `city=${encodeURIComponent(city)}; max-age=155520000; SameSite=Lax; path=/`;
+    setWeather(null);
     setMessage("Loading weather…");
     setSelection({ city });
     setQuery("");

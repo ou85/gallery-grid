@@ -12,7 +12,7 @@ export default async function TimeGridPage() {
   return (
     <main className="container time-grid-page" data-layout="cloud">
       <div className="cloud-content">
-        <GalleryGrid images={images} size={10} refreshMs={15_000} timeCards />
+        <GalleryGrid images={images} size={11} refreshMs={15_000} timeCard />
         <WeatherWidget />
       </div>
     </main>
