@@ -6,6 +6,8 @@ import type { AnimationEvent, ReactNode } from "react";
 type ImageFrame = {
   src: string;
   href: string;
+  srcSet?: string;
+  sizes?: string;
 };
 
 type Props = ImageFrame & {
@@ -16,19 +18,19 @@ type Props = ImageFrame & {
   swapOverlay?: ReactNode;
 };
 
-export function ImageCrossfade({ src, href, alt, className, galleryModal = false, onSettled, swapOverlay }: Props) {
-  const [current, setCurrent] = useState<ImageFrame>(() => ({ src, href }));
+export function ImageCrossfade({ src, href, srcSet, sizes, alt, className, galleryModal = false, onSettled, swapOverlay }: Props) {
+  const [current, setCurrent] = useState<ImageFrame>(() => ({ src, href, srcSet, sizes }));
   const [loaded, setLoaded] = useState<ImageFrame | null>(null);
   const settleRef = useRef<{ frame: ImageFrame; settle: (displayed: boolean) => void } | null>(null);
-  const incoming = loaded?.src === src && loaded.href === href ? loaded : null;
+  const incoming = loaded?.src === src && loaded.href === href && loaded.srcSet === srcSet && loaded.sizes === sizes ? loaded : null;
 
   useEffect(() => {
-    if (src === current.src && href === current.href) return;
+    if (src === current.src && href === current.href && srcSet === current.srcSet && sizes === current.sizes) return;
 
     let cancelled = false;
     let settled = false;
     let timeout: number;
-    const next = { src, href };
+    const next = { src, href, srcSet, sizes };
     const preload = new window.Image();
 
     const settle = (displayed: boolean) => {
@@ -49,6 +51,8 @@ export function ImageCrossfade({ src, href, alt, className, galleryModal = false
       timeout = window.setTimeout(() => settle(true), 1_000);
     };
     preload.onerror = () => settle(false);
+    if (sizes) preload.sizes = sizes;
+    if (srcSet) preload.srcset = srcSet;
     preload.src = src;
 
     return () => {
@@ -58,7 +62,7 @@ export function ImageCrossfade({ src, href, alt, className, galleryModal = false
       preload.onerror = null;
       window.clearTimeout(timeout);
     };
-  }, [src, href, current.src, current.href, onSettled]);
+  }, [src, href, srcSet, sizes, current.src, current.href, current.srcSet, current.sizes, onSettled]);
 
   const finishTransition = (frame: ImageFrame, displayed: boolean) => {
     const pending = settleRef.current;
@@ -76,6 +80,8 @@ export function ImageCrossfade({ src, href, alt, className, galleryModal = false
     >
       <img
         className={`image-transition-layer ${incoming ? "image-transition-outgoing is-active" : "image-transition-current"}`}
+        sizes={current.sizes}
+        srcSet={current.srcSet}
         src={current.src}
         alt={alt}
       />
@@ -83,6 +89,8 @@ export function ImageCrossfade({ src, href, alt, className, galleryModal = false
         <img
           key={incoming.src}
           className="image-transition-layer image-transition-incoming is-active"
+          sizes={incoming.sizes}
+          srcSet={incoming.srcSet}
           src={incoming.src}
           alt={alt}
           onError={() => finishTransition(incoming, false)}

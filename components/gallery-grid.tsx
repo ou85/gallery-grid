@@ -7,6 +7,9 @@ import { TimeGridCard, TimeGridCardFace } from "@/components/time-grid-card";
 import { createTimeGridCells, moveTimeCard } from "@/components/time-grid-layout";
 import type { TimeGridCell } from "@/components/time-grid-layout";
 import type { GalleryImage } from "@/lib/gallery-assets";
+import { galleryThumbnailSrcSet } from "@/lib/cloudinary-image-url";
+
+const cloudGridImageSizes = "(max-width: 600px) min(580px, calc(100vw - 24px)), (max-width: 900px) min(300px, calc((100vw - 34px) / 2)), (max-width: 1200px) min(300px, calc((100vw - 44px) / 3)), (max-width: 1254px) calc((100vw - 54px) / 4), 300px";
 
 type Props = {
   images: GalleryImage[];
@@ -116,6 +119,8 @@ export function GalleryGrid({ images, size, twoColumnSize, refreshMs, thumbnail 
         key={index}
         className="cell image-crossfade"
         src={image.thumbnailUrl}
+        srcSet={thumbnail ? galleryThumbnailSrcSet(image.originalUrl) : undefined}
+        sizes={thumbnail ? cloudGridImageSizes : undefined}
         href={image.originalUrl}
         alt="Gallery image"
         galleryModal
