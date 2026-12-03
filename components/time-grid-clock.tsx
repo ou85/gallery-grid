@@ -1,9 +1,9 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import { CalendarDateLabel, CalendarWeekday } from "@/components/clock";
 
 const minuteMs = 60_000;
-const weekdays = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
 
 function subscribeToMinute(onChange: () => void) {
   let timer: number;
@@ -28,8 +28,9 @@ export function TimeGridClock() {
 
   return (
     <time className="time-grid-clock" dateTime={now ? `${date}T${time}` : undefined}>
-      <span className="time-grid-clock-date">{now ? `${date} ${weekdays[now.getDay()]}` : date}</span>
+      <CalendarDateLabel date={now} />
       <span className="time-grid-clock-time">{time}</span>
+      <CalendarWeekday date={now} />
     </time>
   );
 }

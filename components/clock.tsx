@@ -45,6 +45,14 @@ export function DayOfWeek() {
   return <>{day}</>;
 }
 
+export function CalendarWeekday({ date }: { date: Date | null }) {
+  return <span className="time-grid-weekday">{date ? dayNames[date.getDay()] : "—"}</span>;
+}
+
+export function CalendarDateLabel({ date }: { date: Date | null }) {
+  return <span className="time-grid-date-label">{date ? dateFormat.format(date) : "—"}</span>;
+}
+
 export function CalendarDate() {
   const dayStart = useSyncExternalStore(
     subscribeToClock,
@@ -55,8 +63,8 @@ export function CalendarDate() {
 
   return (
     <span className="time-grid-date">
-      <span className="time-grid-weekday">{date ? dayNames[date.getDay()] : "—"}</span>
-      <span className="time-grid-date-label">{date ? dateFormat.format(date) : "—"}</span>
+      <CalendarWeekday date={date} />
+      <CalendarDateLabel date={date} />
     </span>
   );
 }

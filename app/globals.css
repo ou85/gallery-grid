@@ -155,13 +155,18 @@ ul, li { list-style-type:none; }
   display:grid;
   justify-items:center;
   color:#daf6ff;
-  font-family:"Share Tech Mono", monospace;
-  font-weight:400;
   text-shadow:0 0 20px rgba(10, 175, 230, 1), 0 0 20px rgba(10, 175, 230, 0);
+  line-height:1.1;
   white-space:nowrap;
 }
-.time-grid-clock-date { font-size:min(8cqi, 24px); letter-spacing:.1em; }
-.time-grid-clock-time { font-size:min(26.67cqi, 80px); padding:5px 0; line-height:1; letter-spacing:.05em; }
+.time-grid-clock-time {
+  font-family:"Share Tech Mono", monospace;
+  font-size:min(26.67cqi, 80px);
+  font-weight:400;
+  padding:5px 0;
+  line-height:1;
+  letter-spacing:.05em;
+}
 .time-grid-date {
   display:grid;
   place-content:center;
