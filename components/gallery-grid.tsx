@@ -13,6 +13,7 @@ import { galleryThumbnailSrcSet, galleryThumbnailUrl } from "@/lib/cloudinary-im
 const wideGridImageSizes = "(max-width: 1200px) min(300px, calc((100vw - 44px) / 3)), (max-width: 1254px) calc((100vw - 54px) / 4), 300px";
 const cloudGridImageSizes = "(max-width: 600px) min(580px, calc(100vw - 24px)), (max-width: 900px) min(300px, calc((100vw - 34px) / 2)), " + wideGridImageSizes;
 const timeGridImageSizes = "(max-width: 360px) calc(100vw - 24px), (max-width: 800px) min(300px, calc((100vw - 34px) / 2)), " + wideGridImageSizes;
+const mainGridImageSizes = "(max-width: 360px) calc(100vw - 24px), (max-width: 640px) calc((100vw - 34px) / 2), (max-width: 944px) calc((100vw - 44px) / 3), 300px";
 
 type Props = {
   images: GalleryImage[];
@@ -114,7 +115,7 @@ export function GalleryGrid({ images, size, twoColumnSize, refreshMs, thumbnail 
     return () => window.clearInterval(timer);
   }, [refreshMs]);
 
-  const sizes = timeCard ? timeGridImageSizes : thumbnail ? cloudGridImageSizes : undefined;
+  const sizes = timeCard ? timeGridImageSizes : thumbnail ? cloudGridImageSizes : mainGridImageSizes;
   const photoSource = (image: GalleryImage) => {
     const srcSet = sizes ? galleryThumbnailSrcSet(image.originalUrl) : undefined;
     return {
