@@ -7,7 +7,7 @@ import { TimeGridCard, TimeGridCardFace } from "@/components/time-grid-card";
 import { createTimeGridCells, moveTimeCard } from "@/components/time-grid-layout";
 import type { TimeGridCell } from "@/components/time-grid-layout";
 import type { GalleryImage } from "@/lib/gallery-assets";
-import { galleryThumbnailSrcSet } from "@/lib/cloudinary-image-url";
+import { galleryThumbnailSrcSet, galleryThumbnailUrl } from "@/lib/cloudinary-image-url";
 
 // Match the column counts, container widths, and gaps in globals.css.
 const wideGridImageSizes = "(max-width: 1200px) min(300px, calc((100vw - 44px) / 3)), (max-width: 1254px) calc((100vw - 54px) / 4), 300px";
@@ -115,11 +115,14 @@ export function GalleryGrid({ images, size, twoColumnSize, refreshMs, thumbnail 
   }, [refreshMs]);
 
   const sizes = timeCard ? timeGridImageSizes : thumbnail ? cloudGridImageSizes : undefined;
-  const photoSource = (image: GalleryImage) => ({
-    src: image.thumbnailUrl,
-    srcSet: sizes ? galleryThumbnailSrcSet(image.originalUrl) : undefined,
-    sizes,
-  });
+  const photoSource = (image: GalleryImage) => {
+    const srcSet = sizes ? galleryThumbnailSrcSet(image.originalUrl) : undefined;
+    return {
+      src: srcSet ? galleryThumbnailUrl(image.originalUrl, { quality: "auto:best" }) : image.thumbnailUrl,
+      srcSet,
+      sizes,
+    };
+  };
   const swapPhoto = swap ? frames[swap.photoSlot] : undefined;
 
   const renderPhoto = (index: number) => {
