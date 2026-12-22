@@ -10,7 +10,7 @@ export function galleryThumbnailUrl(url: string) {
 
 export function galleryThumbnailSrcSet(url: string) {
   if (!/^https:\/\/res\.cloudinary\.com\//i.test(url) || !url.includes(uploadPath)) return undefined;
-  return [300, 600, 1200]
+  return [300, 600, 900, 1200]
     .map((width) => `${transformImage(url, `c_scale,w_${width}/q_auto/f_auto`)} ${width}w`)
     .join(", ");
 }

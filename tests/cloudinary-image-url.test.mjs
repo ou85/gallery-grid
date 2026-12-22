@@ -6,7 +6,7 @@ test("responsive gallery candidates preserve the original path and transformatio
   const url = "https://res.cloudinary.com/demo/image/upload/v123/folder/photo.jpg";
   assert.equal(
     galleryThumbnailSrcSet(url),
-    [300, 600, 1200].map((width) =>
+    [300, 600, 900, 1200].map((width) =>
       `https://res.cloudinary.com/demo/image/upload/c_scale,w_${width}/q_auto/f_auto/v123/folder/photo.jpg ${width}w`
     ).join(", "),
   );
