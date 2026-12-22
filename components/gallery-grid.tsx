@@ -9,7 +9,10 @@ import type { TimeGridCell } from "@/components/time-grid-layout";
 import type { GalleryImage } from "@/lib/gallery-assets";
 import { galleryThumbnailSrcSet } from "@/lib/cloudinary-image-url";
 
-const cloudGridImageSizes = "(max-width: 600px) min(580px, calc(100vw - 24px)), (max-width: 900px) min(300px, calc((100vw - 34px) / 2)), (max-width: 1200px) min(300px, calc((100vw - 44px) / 3)), (max-width: 1254px) calc((100vw - 54px) / 4), 300px";
+// Match the column counts, container widths, and gaps in globals.css.
+const wideGridImageSizes = "(max-width: 1200px) min(300px, calc((100vw - 44px) / 3)), (max-width: 1254px) calc((100vw - 54px) / 4), 300px";
+const cloudGridImageSizes = "(max-width: 600px) min(580px, calc(100vw - 24px)), (max-width: 900px) min(300px, calc((100vw - 34px) / 2)), " + wideGridImageSizes;
+const timeGridImageSizes = "(max-width: 360px) calc(100vw - 24px), (max-width: 800px) min(300px, calc((100vw - 34px) / 2)), " + wideGridImageSizes;
 
 type Props = {
   images: GalleryImage[];
@@ -111,6 +114,14 @@ export function GalleryGrid({ images, size, twoColumnSize, refreshMs, thumbnail 
     return () => window.clearInterval(timer);
   }, [refreshMs]);
 
+  const sizes = timeCard ? timeGridImageSizes : thumbnail ? cloudGridImageSizes : undefined;
+  const photoSource = (image: GalleryImage) => ({
+    src: image.thumbnailUrl,
+    srcSet: sizes ? galleryThumbnailSrcSet(image.originalUrl) : undefined,
+    sizes,
+  });
+  const swapPhoto = swap ? frames[swap.photoSlot] : undefined;
+
   const renderPhoto = (index: number) => {
     const image = frames[index];
     if (!image) return null;
@@ -118,9 +129,7 @@ export function GalleryGrid({ images, size, twoColumnSize, refreshMs, thumbnail 
       <ImageCrossfade
         key={index}
         className="cell image-crossfade"
-        src={image.thumbnailUrl}
-        srcSet={thumbnail ? galleryThumbnailSrcSet(image.originalUrl) : undefined}
-        sizes={thumbnail ? cloudGridImageSizes : undefined}
+        {...photoSource(image)}
         href={image.originalUrl}
         alt="Gallery image"
         galleryModal
@@ -140,7 +149,7 @@ export function GalleryGrid({ images, size, twoColumnSize, refreshMs, thumbnail 
         ? timeGrid.cells.map((cell) => typeof cell === "number" ? renderPhoto(cell) : (
           <TimeGridCard
             key={cell}
-            incomingPhoto={swap ? frames[swap.photoSlot]?.thumbnailUrl : undefined}
+            incomingPhoto={swapPhoto ? photoSource(swapPhoto) : undefined}
             onSwapEnd={swap ? () => finishCardSwap(swap) : undefined}
           />
         ))

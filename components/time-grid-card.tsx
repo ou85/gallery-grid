@@ -4,7 +4,7 @@ import { TimeGridClock } from "@/components/time-grid-clock";
 export function TimeGridCard({
   incomingPhoto, onSwapEnd,
 }: {
-  incomingPhoto?: string;
+  incomingPhoto?: { src: string; srcSet?: string; sizes?: string };
   onSwapEnd?: () => void;
 }) {
   return (
@@ -22,7 +22,7 @@ export function TimeGridCard({
       {incomingPhoto && (
         <span className="time-grid-swap-photo" aria-hidden="true">
           {/* eslint-disable-next-line @next/next/no-img-element -- Reuse the preview already loaded by the grid. */}
-          <img src={incomingPhoto} alt="" />
+          <img sizes={incomingPhoto.sizes} srcSet={incomingPhoto.srcSet} src={incomingPhoto.src} alt="" />
         </span>
       )}
       <TimeGridCardFace />
